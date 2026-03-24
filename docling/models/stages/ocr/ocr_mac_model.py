@@ -29,6 +29,7 @@ class OcrMacModel(BaseOcrModel):
         artifacts_path: Optional[Path],
         options: OcrMacOptions,
         accelerator_options: AcceleratorOptions,
+        **_kwargs,
     ):
         super().__init__(
             enabled=enabled,

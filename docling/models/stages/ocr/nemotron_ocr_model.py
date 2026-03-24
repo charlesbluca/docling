@@ -45,6 +45,7 @@ class NemotronOcrModel(BaseOcrModel):
         artifacts_path: Optional[Path],
         options: NemotronOcrOptions,
         accelerator_options: AcceleratorOptions,
+        **_kwargs,
     ):
         super().__init__(
             enabled=enabled,

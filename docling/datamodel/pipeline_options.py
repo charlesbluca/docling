@@ -357,6 +357,101 @@ class NemotronOcrOptions(OcrOptions):
     )
 
 
+class NemotronOcrNimOptions(OcrOptions):
+    """Configuration for NVIDIA Nemotron OCR via a NIM container.
+
+    Routes OCR requests to a running Nemotron OCR NIM container over HTTP
+    instead of running local GPU inference. No CUDA or ``nemotron-ocr``
+    package is required on the client machine.
+
+    The NIM must be reachable at *url* and expose the ``POST /v1/infer``
+    endpoint defined by the Nemotron OCR NIM OpenAPI spec.
+
+    Notes:
+        Requires ``pipeline_options.enable_remote_services = True``.
+    """
+
+    kind: ClassVar[Literal["nemotron-ocr-nim"]] = "nemotron-ocr-nim"
+    lang: Annotated[
+        list[str],
+        Field(
+            description=(
+                "Reserved for interface compatibility. Nemotron OCR NIM does not "
+                "expose runtime language selection."
+            )
+        ),
+    ] = []
+    url: Annotated[
+        AnyUrl,
+        Field(
+            description=(
+                "Base URL of the Nemotron OCR NIM container "
+                "(e.g. ``http://localhost:8000``)."
+            ),
+        ),
+    ] = AnyUrl("http://localhost:8000")
+    headers: Annotated[
+        dict[str, str],
+        Field(
+            description=(
+                "Additional HTTP headers sent with every request "
+                "(e.g. ``{'Authorization': 'Bearer <token>'}`` for NGC API-key auth)."
+            )
+        ),
+    ] = {}
+    timeout: Annotated[
+        float,
+        Field(description="Per-request HTTP timeout in seconds."),
+    ] = 30.0
+    merge_level: Annotated[
+        Literal["word", "sentence", "paragraph"],
+        Field(
+            description=(
+                "Granularity of the OCR results returned by the NIM. "
+                "``sentence`` is the default."
+            )
+        ),
+    ] = "sentence"
+    model_config = ConfigDict(extra="forbid")
+
+
+class NemotronOcrTritonOptions(OcrOptions):
+    """Configuration for NVIDIA Nemotron OCR via a NIM Triton gRPC backend.
+
+    Routes the detector and recognizer inference to the Triton models served
+    inside a running Nemotron OCR NIM container (``scene_text_det`` and
+    ``scene_text_rec``).  All pre- and post-processing (NMS, quad rectification,
+    grid sampling, the relational model) is executed on the host using the
+    local ``nemotron_ocr`` package, so a CUDA GPU is still required.
+
+    Requires ``pipeline_options.enable_remote_services = True``.
+    """
+
+    kind: ClassVar[Literal["nemotron-ocr-triton"]] = "nemotron-ocr-triton"
+    lang: Annotated[
+        list[str],
+        Field(
+            description=(
+                "Reserved for interface compatibility. Not used by this backend."
+            )
+        ),
+    ] = []
+    triton_url: Annotated[
+        str,
+        Field(
+            description=(
+                "Host:port of the Triton gRPC endpoint inside the NIM container "
+                "(e.g. ``localhost:8001``)."
+            )
+        ),
+    ] = "localhost:8001"
+    merge_level: Annotated[
+        Literal["word", "sentence", "paragraph"],
+        Field(description="Granularity of text merging passed to the relational model."),
+    ] = "sentence"
+    model_config = ConfigDict(extra="forbid")
+
+
 class EasyOcrOptions(OcrOptions):
     """Configuration for EasyOCR engine."""
 
@@ -1053,6 +1148,8 @@ class OcrEngine(str, Enum):
     TESSERACT = "tesseract"
     OCRMAC = "ocrmac"
     RAPIDOCR = "rapidocr"
+    NEMOTRON_NIM = "nemotron-ocr-nim"
+    NEMOTRON_TRITON = "nemotron-ocr-triton"
 
 
 class PipelineOptions(BaseOptions):

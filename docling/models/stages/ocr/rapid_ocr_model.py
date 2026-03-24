@@ -93,6 +93,7 @@ class RapidOcrModel(BaseOcrModel):
         artifacts_path: Optional[Path],
         options: RapidOcrOptions,
         accelerator_options: AcceleratorOptions,
+        **_kwargs,
     ):
         super().__init__(
             enabled=enabled,

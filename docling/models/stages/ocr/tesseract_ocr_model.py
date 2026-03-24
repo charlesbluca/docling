@@ -33,6 +33,7 @@ class TesseractOcrModel(BaseOcrModel):
         artifacts_path: Optional[Path],
         options: TesseractOcrOptions,
         accelerator_options: AcceleratorOptions,
+        **_kwargs,
     ):
         super().__init__(
             enabled=enabled,

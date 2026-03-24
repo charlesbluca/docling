@@ -29,6 +29,7 @@ class BaseOcrModel(BasePageModel, BaseModelWithOptions):
         artifacts_path: Optional[Path],
         options: OcrOptions,
         accelerator_options: AcceleratorOptions,
+        **_kwargs,
     ):
         # Make sure any delay/error from import occurs on ocr model init and not first use
         from scipy.ndimage import binary_dilation, find_objects, label
